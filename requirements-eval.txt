@@ -1,0 +1,16 @@
+# Benchmark evaluation dependencies (LoCoMo / LongMemEval scoring plus the
+# CUDA seed handling in the test scripts).
+#
+# Install after requirements.txt:
+#   pip install -r requirements.txt -r requirements-eval.txt
+#
+# PyTorch is platform-specific: install the CUDA-matched build first when the
+# default wheel is not suitable for your machine.
+
+torch>=2.3
+nltk>=3.8
+rouge-score>=0.1.2
+editdistance>=0.6
+regex>=2024.0
+bert-score>=0.3.13
+tqdm>=4.66

@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+.coverage
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+
+# Agent scaffolding (root only; slime/.agents and slime/.claude are vendored
+# parts of the Slime framework and must stay tracked)
+/.agents/
+/.claude/
+
+# Environments
+.venv/
+.env
+.env.*
+!.env.example
+
+# ---------------------------------------------------------------------------
+# Generated / local-only artifacts (anchored so nested folders such as
+# slime/slime stay tracked).
+# ---------------------------------------------------------------------------
+/logs/
+*.log
+/outputs/
+/checkpoints/
+/pretrained/
+/datasets/
+/lancedb/
+/memory_database/
+/media_assets/
+
+# Evaluation outputs written to the repository root by default
+locomo10_test_results.json
+locomo10_test_results.jsonl
+locomo10_checkpoint.json
+longmemeval_test_results.json
+longmemeval_test_results.jsonl
+longmemeval_test_results_tier_stats.json
+longmemeval_checkpoint.json
+longmemeval_build_tokens*.json
