@@ -2,8 +2,6 @@ import re
 import string
 from collections import Counter
 
-from scripts.memagent_eval import _extract_answer_from_response, evaluate_wrt_source
-
 _PUNCT_TO_REMOVE = {ch for ch in string.punctuation if ch not in {".", "-"}}
 
 
@@ -61,6 +59,8 @@ def compute_score(data_source, predicted_answer, gold_answer):
         return hit / len(gold_answer) if gold_answer else 0.0
 
     elif data_source == "pubmed-rct":
+        from scripts.memagent_eval import _extract_answer_from_response
+
         extracted_answer = _extract_answer_from_response(predicted_answer)
         extracted_answer = extracted_answer.strip("\"'").strip()
         single_digit_pattern = r"^\d+$"
@@ -93,4 +93,6 @@ def compute_score(data_source, predicted_answer, gold_answer):
         return compute_f1(predicted_answer, answer_text)
 
     else:
+        from scripts.memagent_eval import evaluate_wrt_source
+
         return evaluate_wrt_source({"output": predicted_answer}, gold_answer, data_source)

@@ -122,6 +122,8 @@ def _load_config(env_overrides):
         import json
         import config
         print(json.dumps({
+            "tier": config.MAX_TIER,
+            "window": config.WINDOW_SIZE,
             "dim": config.EMBEDDING_DIMENSION,
             "route": config.ROUTE_MODE,
             "fallback": config.ALLOW_EMBEDDING_FALLBACK,
@@ -145,10 +147,14 @@ def test_config_reads_environment_overrides():
         {
             "EMBEDDING_DIMENSION": "512",
             "ROUTE_MODE": "TIER",
+            "MAX_TIER": "3",
+            "WINDOW_SIZE": "24",
             "ALLOW_EMBEDDING_FALLBACK": "yes",
             "LANCEDB_PATH": "/tmp/localmem-test-db",
         }
     )
+    assert loaded["tier"] == 3
+    assert loaded["window"] == 24
     assert loaded["dim"] == 512
     assert loaded["route"] == "tier"
     assert loaded["fallback"] is True

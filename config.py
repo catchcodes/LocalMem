@@ -82,16 +82,16 @@ USE_JSON_FORMAT = _env_bool("USE_JSON_FORMAT", False)
 # ============================================================================
 
 # Number of dialogues per window (for locomo; for other dataset, please finetune it)
-WINDOW_SIZE = 40
+WINDOW_SIZE = _env_int("WINDOW_SIZE", 40)
 
 # Window overlap size: the last `overlap_size` dialogues are re-fed into the
 # next window so cross-window coreference/time resolution has continuity.
-OVERLAP_SIZE = 2
+OVERLAP_SIZE = _env_int("OVERLAP_SIZE", 2)
 
 # Token-based window size (alternative to dialogue count)
 # If USE_TOKEN_WINDOW=True, window triggers when buffer exceeds this token count
-WINDOW_TOKEN_SIZE = 1000
-USE_TOKEN_WINDOW = False  # Set to True to use token-based window instead of dialogue count
+WINDOW_TOKEN_SIZE = _env_int("WINDOW_TOKEN_SIZE", 1000)
+USE_TOKEN_WINDOW = _env_bool("USE_TOKEN_WINDOW", False)  # Set to True to use token-based window instead of dialogue count
 
 # ============================================================================
 # Retrieval Parameters (can be adjusted to balance between token usage and performance)
@@ -137,6 +137,12 @@ MAX_REFLECTION_ROUNDS = 3
 # ============================================================================
 # Route Mode Configuration (Standard / Tier Retriever)
 # ============================================================================
+
+MAX_TIER = _env_int("MAX_TIER", 4)
+if not 1 <= MAX_TIER <= 5:
+    raise ValueError("MAX_TIER must be between 1 and 5")
+if not 0 <= OVERLAP_SIZE < WINDOW_SIZE or WINDOW_TOKEN_SIZE <= 0:
+    raise ValueError("Require 0 <= OVERLAP_SIZE < WINDOW_SIZE and WINDOW_TOKEN_SIZE > 0")
 
 ROUTE_MODE = os.getenv("ROUTE_MODE", "standard").strip().lower()
 

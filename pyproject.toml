@@ -53,7 +53,7 @@ training = [
     "transformers>=4.45",
     "wandb>=0.17",
     # Required transitively: training.eval_utils -> scripts.memagent_eval
-    # loads the benchmark scoring libraries at import time.
+    # loads benchmark scoring libraries for dataset-specific scoring.
     "nltk>=3.8",
     "rouge-score>=0.1.2",
     "editdistance>=0.6",

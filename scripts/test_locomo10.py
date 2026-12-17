@@ -1461,7 +1461,8 @@ def main():
         "--max-tier",
         type=int,
         default=None,
-        help="Cap TierRetriever escalation at this tier (1-4). None=full 4-tier pipeline",
+        choices=range(1, 6),
+        help="Override MAX_TIER (default 4, 5 enables fallback)",
     )
 
     parser.add_argument(

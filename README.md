@@ -2,20 +2,23 @@
 <h1>LocalMem</h1>
 <h3>Learning to Archive and Retrieve Long-Term Memory for LLM Agents</h3>
 
+**Accepted at ICLR 2027**
+
 [Bin Ouyang](https://github.com/catchcodes)<sup>1,\*</sup>, [Lianghui Zhu](https://github.com/Unrealluver)<sup>1,\*</sup>, Ruting Jia<sup>1</sup>, Shikang Wang<sup>1</sup>, [Haocheng Shen](https://scholar.google.com/citations?user=AfC_R58AAAAJ&hl=en)<sup>2</sup>, [Longjin Ran](https://github.com/shanren7)<sup>2</sup>, [Wenyu Liu](http://eic.hust.edu.cn/professor/liuwenyu/)<sup>1</sup>, [Xinggang Wang](https://xwcv.github.io/)<sup>1,&nbsp;📧</sup>
 
 <sup>1</sup> Huazhong University of Science and Technology, <sup>2</sup> vivo Mobile Communication Co., Ltd
 
 (\* equal contribution, 📧 corresponding author)
 
-[Overview](#overview) &nbsp;|&nbsp; [Results](#results) &nbsp;|&nbsp; [Install](#install) &nbsp;|&nbsp; [Evaluation](#evaluation) &nbsp;|&nbsp; [Training](#training) &nbsp;|&nbsp; [Citation](#citation)
+[Overview](#overview) &nbsp;|&nbsp; [Results](#results) &nbsp;|&nbsp; [Install](#install) &nbsp;|&nbsp; [Quick Start](#quick-start) &nbsp;|&nbsp; [Evaluation](#evaluation) &nbsp;|&nbsp; [Training](#training) &nbsp;|&nbsp; [Citation](#citation)
 
 </div>
 
 LocalMem is a plug-and-play memory-management system for long-term interactive
 agents. It learns **what to preserve** with a 4B Memory Archiver and **how much
-evidence to retrieve** with a 4B Memory Enquirer, keeping raw interaction
-histories local and decoupling memory management from the Answer Model.
+evidence to retrieve** with a 4B Memory Enquirer, decoupling memory management from the Answer Model. To keep interaction
+histories local, run the memory services locally. Remote endpoints receive
+the content included in their prompts.
 
 ---
 
@@ -215,7 +218,8 @@ Benchmarks used in the paper: [LoCoMo10](https://github.com/snap-research/locomo
 (`datasets/longmemeval-cleaned/`). Note that LoCoMo is CC BY-NC 4.0
 (non-commercial).
 
-Training checkpoints and generated data will be released soon.
+The examples below test the pipeline with your own services. Reproducing the
+paper scores requires the trained Archiver and Enquirer checkpoints.
 
 ---
 
@@ -223,7 +227,8 @@ Training checkpoints and generated data will be released soon.
 
 Configuration is read from `config.py`, with environment variables taking
 precedence. Start from `.env.example` (copy it to `.env`, which is git-ignored)
-or export variables directly.
+or export variables directly. The template selects `tier` for the paper
+workflow. Without an override, the Python API uses `standard`.
 
 | Variable | Purpose | Default |
 | --- | --- | --- |
@@ -242,7 +247,7 @@ or export variables directly.
 | `LANCEDB_PATH` | LanceDB directory | `./lancedb` |
 | `SAVE_DIR` | Extraction/evaluation output directory | `./outputs` |
 | `ROUTE_MODE` | `standard` (flat multi-view) or `tier` (progressive) | `standard` |
-| `MAX_TIER` | Cap escalation depth (1–5); `config.MAX_TIER` or `--max-tier` | `4` |
+| `MAX_TIER` | Cap escalation depth (1–5); 5 enables fallback, LoCoMo also accepts `--max-tier` | `4` |
 | `WINDOW_SIZE` / `OVERLAP_SIZE` | LoCoMo turn-count windows ($W=40$, $O=2$) | `40` / `2` |
 | `WINDOW_TOKEN_SIZE` / `USE_TOKEN_WINDOW` | Token-budget windows (1k, LongMemEval) | `1000` / `false` |
 | `LOCALMEM_LLM_BASE_PORT` | First training service port | `6000` |
@@ -264,32 +269,21 @@ directory.
 
 ## Quick Start
 
-```python
-import config
-from main import LocalMemSystem
-from models.memory_entry import Dialogue
-
-system = LocalMemSystem(config)
-system.add_dialogues(
-    0,
-    [
-        Dialogue(
-            dialogue_id=1,
-            speaker="Alice",
-            content="Alice moved to Shanghai in 2025.",
-            timestamp="2025-01-01T10:00:00",
-        )
-    ],
-)
-system.finalize()
-print(system.ask("Where did Alice move?"))
-```
-
-An end-to-end run needs a chat-completion endpoint and the embedding model:
+Run the offline tests from the repository root after installing the core dependencies.
+These use a stub embedding model and temporary databases.
 
 ```bash
-cp .env.example .env   # then edit the endpoints / model paths
-python -c "
+python -m pytest -q
+```
+
+For a live example, copy the template if you do not already have a `.env` file.
+Set the chat endpoints and model name to match your running services and
+install the embedding model described in [Models and data](#models-and-data).
+
+```bash
+cp -n .env.example .env
+# Edit .env before continuing.
+LANCEDB_PATH=./lancedb/demo python - <<'PY'
 import config
 from main import LocalMemSystem
 from models.memory_entry import Dialogue
@@ -299,34 +293,30 @@ system.add_dialogues(0, [Dialogue(dialogue_id=1, speaker='Alice',
                                    timestamp='2025-01-01T10:00:00')])
 system.finalize()
 print(system.ask('Where did Alice move?'))
-"
+PY
 ```
 
 ---
 
 ## Evaluation
 
-The benchmark files are external; place them under a local path and install
-`requirements-eval.txt` first.
+Install the evaluation dependencies and place the external datasets at the
+[documented paths](#models-and-data). Both commands read endpoints from
+`.env` and run one sample. LoCoMo uses turn windows and LongMemEval uses
+token windows, overriding `USE_TOKEN_WINDOW`.
+
+> [!WARNING]
+> Benchmark runs can clear the selected memory table. Use a dedicated
+> database for each benchmark and keep application data elsewhere.
 
 ```bash
-python scripts/test_locomo10.py \
-  --route-mode tier \
-  --dataset /path/to/locomo10.json \
-  --num-samples 1 \
-  --openai-base-url "$OPENAI_BASE_URL" \
-  --memory-builder-openai-base-url "$MEMORY_BUILDER_BASE_URL" \
-  --retrieval-openai-base-url "$RETRIEVAL_BASE_URL"
-```
+python -m pip install -r requirements-eval.txt
 
-```bash
-python scripts/test_long_mem_eval.py \
-  --route-mode tier \
-  --split s_cleaned \
-  --num-samples 1 \
-  --openai-base-url "$OPENAI_BASE_URL" \
-  --memory-builder-openai-base-url "$MEMORY_BUILDER_BASE_URL" \
-  --retrieval-openai-base-url "$RETRIEVAL_BASE_URL"
+python scripts/test_locomo10.py --route-mode tier --num-samples 1 \
+  --lancedb-path ./lancedb/locomo --save-dir ./outputs/locomo
+
+python scripts/test_long_mem_eval.py --route-mode tier --split s_cleaned \
+  --num-samples 1 --lancedb-path ./lancedb/longmemeval --save-dir ./outputs/longmemeval
 ```
 
 Roles can be served by one endpoint or split across several; pass each role's
@@ -427,12 +417,12 @@ If you find LocalMem useful in your research or applications, please consider
 citing it by the following BibTeX entry.
 
 ```bibtex
-@article{ouyang2026localmem,
+@inproceedings{ouyang2027localmem,
   title   = {LocalMem: Learning to Archive and Retrieve Long-Term Memory for LLM Agents},
   author  = {Ouyang, Bin and Zhu, Lianghui and Jia, Ruting and Wang, Shikang and
              Shen, Haocheng and Ran, Longjin and Liu, Wenyu and Wang, Xinggang},
-  journal = {arXiv preprint},
-  year    = {2026}
+  booktitle = {International Conference on Learning Representations},
+  year    = {2027}
 }
 ```
 
