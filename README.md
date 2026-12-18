@@ -16,11 +16,17 @@
 
 ## News
 
-- 🎉 **LocalMem has been accepted at ICLR 2027!**
+- **`Dec. 17, 2026`** 🎉 **LocalMem has been accepted at ICLR 2027!**
 
 ## Abstract
 
-LocalMem learns what to remember from a conversation and when to retrieve more evidence. A 4B **Memory Archiver** converts dialogue into structured entries. A 4B **Memory Enquirer** searches those entries and refines its query until a frozen judge finds enough evidence or the search reaches its final tier. With Qwen3.5-122B as the answer model, LocalMem achieves **69.3 F1 on LoCoMo10** and **81.8% accuracy on LongMemEval-S**.
+Long-term interactive agents need external memory to retain information across interactions and recover information required by later queries.
+Existing systems commonly use fixed memory-management rules and general-purpose large language models (LLMs), e.g., GPT-4o, for memory operations.
+However, fixed rules often store or retrieve misaligned memory evidence, while reliance on cloud-hosted LLMs raises operating costs and privacy risks.
+We present LocalMem, a plug-and-play memory-management system with separate local language models for memory construction and retrieval.
+For memory construction, a 4B reinforced Memory Archiver is optimized with the proposed unified memory reward to learn what information to preserve.
+For memory retrieval, a 4B SFT-trained Memory Enquirer uses progressive retrieval to acquire additional evidence only when needed, improving the accuracy-efficiency trade-off.
+With Qwen3.5-122B as the frozen evidence-sufficiency and answer model, LocalMem achieves 69.3 Overall<sub>5</sub> F1 on LoCoMo10 and 81.8% LLM-as-a-Judge accuracy on LongMemEval-S. The trained 4B Archiver exceeds a prompted 122B Archiver by 4.1 Overall<sub>4</sub> F1; GRPO adds 0.49 Overall<sub>4</sub> points over SFT, and a matched-budget control shows a further 0.72-point gain from Gap-aware Planning. Additional evaluations on a compact 4B/4B configuration, Mem-Gallery, and Mem2ActBench probe compact downstream use, image-linked memory, and tool-argument recovery.
 
 ## Overview
 
