@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="mark.svg">
+<title>LocalMem · ICLR 2027</title>
+<meta name="description" content="Learning to Archive and Retrieve Long-Term Memory for LLM Agents. Explore the paper, trained models, data, and benchmark results.">
+<link rel="stylesheet" href="style.css">
+<script defer src="page.js"></script>
+</head>
+<body id="top">
+<header><nav>
+<a class="brand" href="#top"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#315596" stroke-width="2.3" stroke-linejoin="round"><path d="M2 10 16 3 30 10 16 17Z" fill="#dce6fc"/><path d="m2 16 14 7 14-7M2 22l14 7 14-7"/></svg>LocalMem</a>
+<a href="#abstract">Abstract</a><a href="#overview">Method</a><a href="#results">Results</a><a href="#example">Case study</a><a href="#citation">Citation</a>
+</nav></header>
+<main>
+<div class="hero">
+
+<div class="intro">
+<strong class="venue">ICLR 2027</strong>
+<h1>Local<span>Mem</span></h1>
+<h2>Learning to Archive and Retrieve<br> Long-Term Memory for LLM Agents</h2>
+<div class="authors"><span><a href="https://github.com/catchcodes">Bin Ouyang</a><sup>1,*</sup></span> <span><a href="https://github.com/Unrealluver">Lianghui Zhu</a><sup>1,*</sup></span> <span>Ruting Jia<sup>1</sup></span> <span>Shikang Wang<sup>1</sup></span> <span><a href="https://scholar.google.com/citations?user=AfC_R58AAAAJ&hl=en">Haocheng Shen</a><sup>2</sup></span> <span><a href="https://github.com/shanren7">Longjin Ran</a><sup>2</sup></span> <span><a href="http://eic.hust.edu.cn/professor/liuwenyu/">Wenyu Liu</a><sup>1</sup></span> <span><a href="https://xwcv.github.io/">Xinggang Wang</a><sup>1,†</sup></span> </div>
+<p class="aff"><sup>1</sup> Huazhong University of Science and Technology <span class="company"><sup>2</sup> vivo Mobile Communication Co., Ltd</span></p>
+<small>* Equal contribution &nbsp; · &nbsp; † Corresponding author</small>
+<div class="links">
+<a href="https://openreview.net/forum?id=H8VNDfcFds"><svg viewBox="0 0 24 24"><path d="M5 2h10l5 5v15H5zM14 2v6h6M9 12h7M9 16h5"/></svg>Paper</a>
+<a href="https://github.com/catchcodes/LocalMem"><svg viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/></svg>Code</a>
+<a href="https://huggingface.co/OuyBin/LocalMem-Archiver"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg> Archiver</a>
+<a href="https://huggingface.co/OuyBin/LocalMem-Retriever"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg> Retriever</a>
+<a href="https://huggingface.co/datasets/OuyBin/LocalMem-Training-Data"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0"/></svg>Training Data</a>
+</div></div></div>
+<section id="abstract"><h2>Abstract</h2><article><p>Long-term interactive agents need external memory to retain information across interactions and recover information required by later queries.
+Existing systems commonly use fixed memory-management rules and general-purpose large language models (LLMs), e.g., GPT-4o, for memory operations.
+However, fixed rules often store or retrieve misaligned memory evidence, while reliance on cloud-hosted LLMs raises operating costs and privacy risks.</p><p>We present LocalMem, a plug-and-play memory-management system with separate local language models for memory construction and retrieval.
+For memory construction, a 4B reinforced Memory Archiver is optimized with the proposed unified memory reward to learn what information to preserve.
+For memory retrieval, a 4B SFT-trained Memory Enquirer uses progressive retrieval to acquire additional evidence only when needed, improving the accuracy-efficiency trade-off.</p><p>With Qwen3.5-122B as the frozen evidence-sufficiency and answer model, LocalMem achieves 69.3 Overall<sub>5</sub> F1 on LoCoMo10 and 81.8% LLM-as-a-Judge accuracy on LongMemEval-S. The trained 4B Archiver exceeds a prompted 122B Archiver by 4.1 Overall<sub>4</sub> F1; GRPO adds 0.49 Overall<sub>4</sub> points over SFT, and a matched-budget control shows a further 0.72-point gain from Gap-aware Planning. Additional evaluations on a compact 4B/4B configuration, Mem-Gallery, and Mem2ActBench probe compact downstream use, image-linked memory, and tool-argument recovery.</p></article>
+<figure><a class="figure" href="teaser.png"><img src="teaser.png" alt="LocalMem learns what to archive and checks whether the evidence is sufficient before searching again."></a><figcaption class="caption"><b>Figure 1.</b> LocalMem learns what to archive and checks whether the evidence is sufficient before searching again.</figcaption></figure></section>
+<section id="overview"><h2>How LocalMem works</h2><figure><a class="figure" href="localmem_overview.png"><img src="localmem_overview.png" alt="Two local 4B models manage memory for a frozen answer model."></a><figcaption class="caption"><b>Figure 2.</b> Two local 4B models manage memory for a frozen answer model.</figcaption></figure>
+<div class="steps">
+<div><b>Archive</b>The Archiver turns conversation windows into entries searchable by meaning, keywords and metadata.</div>
+<div><b>Retrieve</b>The Enquirer starts with 15 semantic matches, expands to 25 if needed, then plans targeted searches.</div>
+<div><b>Answer</b>A frozen judge checks the evidence after each tier. The answer model uses the retrieved memories to respond.</div>
+</div></section>
+<section id="archiver"><h2>From dialogue to memory</h2><figure><a class="figure" href="archiver.png"><img src="archiver.png" alt="The Archiver turns dialogue (left) into individual memory entries (right). Each entry preserves a fact and its metadata for semantic, keyword and structured search."></a><figcaption class="caption"><b>Figure 3.</b> The Archiver turns dialogue (left) into individual memory entries (right). Each entry preserves a fact and its metadata for semantic, keyword and structured search.</figcaption></figure></section>
+<section id="results"><h2>Main results</h2>
+<p>With Qwen3.5-122B as the answer model, LocalMem scores <b>69.3 F1</b> on LoCoMo10 and <b>81.8% accuracy</b> on LongMemEval-S.</p>
+<div class="switch" hidden><button aria-pressed="true" aria-controls="locomo">LoCoMo10</button><button aria-pressed="false" aria-controls="longmem">LongMemEval-S</button>
+</div>
+<div id="locomo"><h3>LoCoMo10</h3><p>Overall₄ averages F1 across four non-adversarial categories by question count. Overall₅ includes adversarial questions.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="LoCoMo10 comparison"><table aria-label="LoCoMo10 results"><thead><tr><th scope="col">Method</th><th scope="col">Memory</th><th scope="col">Answer</th><th scope="col">MH</th><th scope="col">Temp</th><th scope="col">OD</th><th scope="col">SH</th><th scope="col">Adv</th><th scope="col">Overall₄</th><th scope="col">Overall₅</th></tr></thead><tbody>
+<tr><th scope="row">GPT-4o (Long-Context)</th><td>--</td><td>GPT-4o</td><td>34.4</td><td>52.6</td><td>27.0</td><td>55.1</td><td>--</td><td>49.0</td><td>-- </td></tr>
+<tr><th scope="row">A-MEM</th><td>GPT-4o</td><td>GPT-4o</td><td>32.9</td><td>39.4</td><td>17.1</td><td>48.4</td><td>36.4</td><td>41.7</td><td>40.5 </td></tr>
+<tr><th scope="row">MemGPT</th><td>GPT-4o</td><td>GPT-4o</td><td>30.4</td><td>17.3</td><td>12.2</td><td>60.2</td><td>35.0</td><td>42.8</td><td>41.1 </td></tr>
+<tr><th scope="row">MemoryBank</th><td>GPT-4o</td><td>GPT-4o</td><td>23.3</td><td>23.3</td><td>20.9</td><td>39.9</td><td>86.3</td><td>32.2</td><td>44.4 </td></tr>
+<tr><th scope="row">EvolveMem</th><td>GPT-4o</td><td>GPT-4o</td><td>31.6</td><td>38.4</td><td>32.9</td><td>49.6</td><td>93.6</td><td>42.9</td><td>54.3 </td></tr>
+<tr><th scope="row">LangMem</th><td>GPT-4o</td><td>GPT-4o</td><td>45.6</td><td>46.8</td><td>21.5</td><td>54.1</td><td>87.5</td><td>49.0</td><td>57.6 </td></tr>
+<tr><th scope="row">HippoRAG2</th><td>GPT-4o</td><td>GPT-4o</td><td>38.0</td><td>44.9</td><td>21.2</td><td>59.2</td><td>87.7</td><td>50.0</td><td>58.4 </td></tr>
+<tr><th scope="row">Omni-SimpleMem</th><td>GPT-4o</td><td>GPT-4o</td><td>55.6</td><td>36.5</td><td>25.5</td><td>64.1</td><td>83.5</td><td>54.4</td><td>60.9 </td></tr>
+<tr><th scope="row">HingeMem</th><td>GPT-4o</td><td>GPT-4o</td><td>53.6</td><td>57.4</td><td>30.7</td><td>61.1</td><td>87.4</td><td>57.1</td><td>63.9 </td></tr>
+<tr><th scope="row">SimpleMem</th><td>GPT-4o</td><td>GPT-4o</td><td>35.9</td><td>56.7</td><td>18.2</td><td>45.4</td><td>--</td><td>44.3</td><td>-- </td></tr>
+<tr><th scope="row">E-mem</th><td>GPT-4o</td><td>GPT-4o</td><td>45.9</td><td>64.8</td><td>32.7</td><td>51.0</td><td>--</td><td>51.8</td><td>-- </td></tr>
+<tr><th scope="row">Memora</th><td>GPT-4.1-mini</td><td>GPT-4.1-mini</td><td>42.8</td><td>62.3</td><td>30.8</td><td>59.7</td><td>--</td><td>55.3</td><td>-- </td></tr>
+<tr><th scope="row">GPT-5.1 (Long-Context)</th><td>--</td><td>GPT-5.1</td><td>44.5</td><td>56.9</td><td>31.2</td><td>57.4</td><td>--</td><td>53.3</td><td>-- </td></tr>
+<tr><th scope="row">MemVerse</th><td>GPT-5.1</td><td>GPT-5.1</td><td>35.6</td><td>38.3</td><td>26.7</td><td>49.2</td><td>--</td><td>43.0</td><td>-- </td></tr>
+<tr><th scope="row">EvolveMem</th><td>GPT-5.1</td><td>GPT-5.1</td><td>54.1</td><td>35.2</td><td>33.7</td><td>51.9</td><td>90.2</td><td>47.7</td><td>57.2 </td></tr>
+<tr><th scope="row">Omni-SimpleMem</th><td>GPT-5.1</td><td>GPT-5.1</td><td>59.8</td><td>36.7</td><td>30.7</td><td>67.6</td><td>74.7</td><td>57.4</td><td>61.3 </td></tr>
+<tr class="ours"><th scope="row">LocalMem (Ours)</th><td>Qwen3.5-4B</td><td>Qwen3.5-122B</td><td>48.5</td><td>63.3</td><td>30.8</td><td>68.3</td><td>97.1</td><td>61.3</td><td>69.3 </td></tr>
+</tbody></table></div><p class="note">MH · Multi-hop &nbsp; Temp · Temporal &nbsp; OD · Open-domain &nbsp; SH · Single-hop &nbsp; Adv · Adversarial<br>With GPT-4o as the answer model, the same memory achieves 64.8 Overall₅ F1 without retraining.</p></div>
+<div id="longmem"><h3>LongMemEval-S</h3><p>Accuracy follows the official LongMemEval-S LLM-as-a-Judge protocol.</p>
+<div class="scroll" tabindex="0"><table aria-label="LongMemEval-S results"><thead><tr><th>Method</th><th>Memory model</th><th>Answer model</th><th>Accuracy (%)</th></tr></thead><tbody><tr><td>Mem-α</td><td>Qwen3-4B</td><td>Qwen3-32B</td><td>52.0</td></tr><tr><td>Mem-T</td><td>Qwen3-4B</td><td>--</td><td>65.8</td></tr><tr><td>LightMem</td><td>GLM-4.6</td><td>GLM-4.6</td><td>73.2</td></tr><tr><td>MemVerse</td><td>Qwen2.5-7B</td><td>GPT-5.1</td><td>77.0</td></tr><tr><td>LocalMem (Ours)</td><td>Qwen3.5-4B</td><td>Qwen3.5-122B</td><td>81.8</td></tr></tbody></table></div></div></section>
+<section id="ablation"><h2>What does planning add?</h2><p>With the same expanded candidate budget, gap-aware planning adds <b>0.72 F1</b>.</p>
+<div class="scroll"><table><thead><tr><th>LoCoMo10 retrieval</th><th>Overall<sub>4</sub> F1</th></tr></thead><tbody>
+<tr><td>Tiers 1–3</td><td>59.22 ± 0.04</td></tr>
+<tr><td>Expanded budget</td><td>60.67 ± 0.09</td></tr>
+<tr><td>Expanded budget + gap-aware planning</td><td>61.39 ± 0.15</td></tr></tbody></table></div>
+<p>In a separate Archiver experiment, adding GRPO after supervised fine-tuning raised Overall<sub>4</sub> F1 from 60.54 to 61.03. Both experiments exclude adversarial questions.</p></section>
+<section id="routing"><h2>When does retrieval stop?</h2>
+<p>The judge found enough evidence on the first pass for <b>61.3%</b> of questions. Another 27% reached the end of all four tiers without a sufficient evidence verdict.</p>
+<div class="distribution" aria-hidden="true"></div>
+<div class="legend"><span style="--c:#00786b">Tier 1 <b>61.3%</b></span><span style="--c:#51c5a9">Tier 2 <b>4.5%</b></span><span style="--c:#4b92ce">Tier 3 <b>4.8%</b></span><span style="--c:#6453a0">Tier 4 <b>2.4%</b></span><span style="--c:#b5c5ce">Fallback <b>27.0%</b></span></div>
+<small>LoCoMo10 · Four non-adversarial categories · Qwen3.5-122B judge · Mean over three runs</small></section>
+<section id="extended"><h2>Image and tool-use benchmarks</h2>
+<div class="switch" hidden><button aria-controls="gallery">Mem-Gallery</button> <button aria-controls="action">Mem2ActBench</button></div>
+<div id="gallery"><h3>Mem-Gallery</h3><p>The system links images to captions and retrieves text and visual evidence. All methods use Qwen2.5-VL-7B to answer questions.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Mem-Gallery comparison"><table aria-label="Mem-Gallery results"><thead><tr><th scope="col">Method</th><th scope="col">Memory model</th><th scope="col">F1</th><th scope="col">BLEU-1</th></tr></thead><tbody>
+<tr class="ours"><th scope="row">LocalMem (ours)</th><td>LocalMem-4B</td><td>62.64</td><td>56.95 </td></tr>
+<tr><th scope="row">A-Mem</th><td>Qwen2.5-VL-7B</td><td>62.28</td><td>56.29 </td></tr>
+<tr><th scope="row">MemoryOS</th><td>Qwen2.5-VL-7B</td><td>61.09</td><td>55.34 </td></tr>
+<tr><th scope="row">MemGPT</th><td>Qwen2.5-VL-7B</td><td>52.82</td><td>47.92 </td></tr>
+</tbody></table></div></div>
+<div id="action"><h3>Mem2ActBench</h3><p>This benchmark measures how well memory recovers tool-call arguments. All methods use Qwen2.5-72B as the answer model.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Mem2ActBench comparison"><table aria-label="Mem2ActBench results"><thead><tr><th scope="col">Method</th><th scope="col">Memory model</th><th scope="col">F1</th><th scope="col">BLEU-1</th></tr></thead><tbody>
+<tr class="ours"><th scope="row">LocalMem (ours)</th><td>LocalMem-4B</td><td>39.13</td><td>70.24 </td></tr>
+<tr><th scope="row">A-Mem</th><td>Qwen2.5-72B</td><td>35.93</td><td>67.93 </td></tr>
+<tr><th scope="row">LTMemory (RAG)</th><td>Qwen2.5-72B</td><td>35.32</td><td>67.93 </td></tr>
+<tr><th scope="row">MemTree</th><td>Qwen2.5-72B</td><td>33.21</td><td>68.17 </td></tr>
+<tr><th scope="row">Mem0</th><td>Qwen2.5-72B</td><td>28.95</td><td>66.47 </td></tr>
+<tr><th scope="row">LangMem</th><td>Qwen2.5-72B</td><td>24.01</td><td>63.06 </td></tr>
+<tr><th scope="row">SCM</th><td>--</td><td>22.73</td><td>62.04 </td></tr>
+<tr><th scope="row">Generative Agents</th><td>Qwen2.5-72B</td><td>22.38</td><td>62.58 </td></tr>
+</tbody></table></div></div></section>
+<section id="example"><small>LOCOMO10 &nbsp; / &nbsp; SAMPLE 3 &nbsp; / &nbsp; QUESTION 51</small>
+<h2>“When did Nate get Tilly for Joanna?”</h2>
+<p>Compare the two searches from the paper. The missing clue is what Tilly was.</p>
+<div id="trace" hidden>
+<button aria-controls="before" aria-pressed="true">Tier 3 · Original</button>
+<button aria-controls="after" aria-pressed="false">Tier 4 · Refined</button>
+</div>
+<div aria-live="polite">
+<div class="case" id="before">
+<div><small>ORIGINAL REQUEST</small><h3>The date when Nate got Tilly for Joanna</h3>
+Five of the 31 entries mention Tilly. They confirm that Nate gave Joanna a stuffed toy, but none says when.</div>
+<div><small>DATED ENTRY · SEMANTIC RANK</small><strong>39 / 50</strong><div class="rank" data-rank="39"></div>Cosine similarity 0.7869 · Outside the top 25</div>
+</div>
+<div class="case" id="after">
+<div><small>REFINED REQUEST</small><h3>The specific date when Nate got the <mark>stuffed animal</mark> Tilly for Joanna</h3>
+The retrieved entry records Nate sending Joanna a stuffed animal at 3 pm on <b>25 May 2022</b>.</div>
+<div><small>DATED ENTRY · SEMANTIC RANK</small><strong>3 / 50</strong><div class="rank" data-rank="3"></div>Cosine similarity 0.8755 · Date recovered</div>
+</div></div></section>
+<section id="citation"><h2>Citation</h2><button id="copy" hidden aria-live="polite">Copy BibTeX</button><pre><code>@inproceedings{ouyang2027localmem,
+  title   = {LocalMem: Learning to Archive and Retrieve Long-Term Memory for LLM Agents},
+  author  = {Ouyang, Bin and Zhu, Lianghui and Jia, Ruting and Wang, Shikang and
+             Shen, Haocheng and Ran, Longjin and Liu, Wenyu and Wang, Xinggang},
+  booktitle = {International Conference on Learning Representations},
+  year    = {2027}
+}</code></pre></section>
+</main>
+<footer>LocalMem · ICLR 2027 <a href="#top">Back to top ↑</a></footer>
+</body></html>
