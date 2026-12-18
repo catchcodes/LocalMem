@@ -8,14 +8,15 @@
 
 (\* equal contribution, 📧 corresponding author)
 
-[Overview](#overview) &nbsp; · &nbsp; **ICLR 2027** &nbsp; · &nbsp; [Results](#results) &nbsp; · &nbsp; [Citation](#citation)
+**ICLR 2027** &nbsp; · &nbsp; [📄 Paper](https://openreview.net/forum?id=H8VNDfcFds) &nbsp; · &nbsp; [🤗 Archiver](https://huggingface.co/OuyBin/LocalMem-Archiver) &nbsp; · &nbsp; [🤗 Retriever](https://huggingface.co/OuyBin/LocalMem-Retriever) &nbsp; · &nbsp; [🤗 Training Data](https://huggingface.co/datasets/OuyBin/LocalMem-Training-Data)
 
-[Install](#installation) &nbsp; | &nbsp; [Data](#data-preparation) &nbsp; | &nbsp; [Weights](#model-weights) &nbsp; | &nbsp; [Demo](#demo) &nbsp; | &nbsp; [Evaluation](#evaluation) &nbsp; | &nbsp; [Training](#training)
+[Results](#results) · [Install](#install) · [Datasets](#datasets) · [Weights](#weights) · [Demo](#demo) · [Evaluation](#evaluation) · [Training](#training) · [Citation](#citation)
 
 </div>
 
-## News
+### News
 
+- **`Dec. 18, 2026`** 🚀 We released the [Archiver](https://huggingface.co/OuyBin/LocalMem-Archiver), [Retriever](https://huggingface.co/OuyBin/LocalMem-Retriever) and [training data](https://huggingface.co/datasets/OuyBin/LocalMem-Training-Data) on Hugging Face.
 - **`Dec. 17, 2026`** 🎉 **LocalMem has been accepted at ICLR 2027!**
 
 ## Abstract
@@ -56,9 +57,9 @@ LLM-as-a-Judge accuracy, following the official LongMemEval evaluation protocol:
 | MemVerse | Qwen2.5-7B | GPT-5.1 | 77.0 |
 | **LocalMem (Ours)** | **Qwen3.5-4B** | **Qwen3.5-122B** | **81.8** |
 
-## Installation
+## Install
 
-Use Python 3.10 or newer. Run these commands in Bash. For the demo, skip ahead to [Model Weights](#model-weights) after installation.
+Use Python 3.10+ and Bash. For the [demo](#demo), skip the datasets and go straight to [Weights](#weights).
 
 ```bash
 git clone https://github.com/catchcodes/LocalMem.git
@@ -66,13 +67,18 @@ cd LocalMem
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+python -m pip install -r requirements.txt huggingface_hub
 ```
 
-## Data Preparation
+## Datasets
 
-The [demo](#demo) uses a short conversation and needs no benchmark files.
-For evaluation, download [LoCoMo10](https://github.com/snap-research/locomo)
+**Training.** Download the [training data we generated for LocalMem](https://huggingface.co/datasets/OuyBin/LocalMem-Training-Data) with the Hugging Face CLI.
+
+```bash
+hf download OuyBin/LocalMem-Training-Data --repo-type dataset --local-dir ./datasets/LocalMem-Training-Data
+```
+
+**Evaluation.** Download [LoCoMo10](https://github.com/snap-research/locomo)
 or [LongMemEval](https://github.com/xiaowu0162/LongMemEval) and arrange the
 files as shown below. LoCoMo is licensed under CC BY-NC 4.0.
 
@@ -82,9 +88,17 @@ datasets/
 └── longmemeval-cleaned/longmemeval_s_cleaned.json
 ```
 
-## Model Weights
+## Weights
 
-Model weights are external to this repository.
+The [Archiver](https://huggingface.co/OuyBin/LocalMem-Archiver) builds the memory bank. The [Retriever](https://huggingface.co/OuyBin/LocalMem-Retriever) is the **Memory Enquirer** described in the paper.
+
+```bash
+hf download OuyBin/LocalMem-Archiver --local-dir ./pretrained/LocalMem-Archiver
+hf download OuyBin/LocalMem-Retriever --local-dir ./pretrained/LocalMem-Retriever
+hf download Qwen/Qwen3-Embedding-0.6B --local-dir ./pretrained/Qwen3-Embedding-0.6B
+```
+
+Serve the two checkpoints through OpenAI-compatible endpoints. The embedding model loads locally.
 
 | Component | Model used in the paper | Setup |
 | --- | --- | --- |
@@ -93,10 +107,9 @@ Model weights are external to this repository.
 | Memory Enquirer | Qwen3.5-4B (SFT) | Serve at `RETRIEVAL_BASE_URL` |
 | Judge and answer model | Qwen3.5-122B-A10B-FP8 | Configure the judge and answer endpoints in [`.env.example`](.env.example) |
 
-One OpenAI-compatible chat service is enough to try the demo. Reproducing
-the reported scores requires the trained Archiver and Enquirer checkpoints.
-
 ## Demo
+
+For a quick test, you can point all chat roles to one OpenAI-compatible service.
 
 Copy [`.env.example`](.env.example) to `.env` and set the model names and endpoints for your services. To keep conversations private, use local endpoints for all roles.
 
@@ -150,7 +163,7 @@ See [Third-party notices](THIRD_PARTY_NOTICES.md) for attribution and licensing 
 
 ## Citation
 
-If you use LocalMem in your research, please cite our ICLR 2027 paper.
+If you use LocalMem, please cite our [ICLR 2027 paper](https://openreview.net/forum?id=H8VNDfcFds).
 
 ```bibtex
 @inproceedings{ouyang2027localmem,
