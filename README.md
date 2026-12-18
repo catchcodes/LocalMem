@@ -10,8 +10,6 @@
 
 **ICLR 2027** &nbsp; · &nbsp; [📄 Paper](https://openreview.net/forum?id=H8VNDfcFds) &nbsp; · &nbsp; [🤗 Archiver](https://huggingface.co/OuyBin/LocalMem-Archiver) &nbsp; · &nbsp; [🤗 Retriever](https://huggingface.co/OuyBin/LocalMem-Retriever) &nbsp; · &nbsp; [🤗 Training Data](https://huggingface.co/datasets/OuyBin/LocalMem-Training-Data)
 
-[Results](#results) · [Install](#install) · [Datasets](#datasets) · [Weights](#weights) · [Demo](#demo) · [Evaluation](#evaluation) · [Training](#training) · [Citation](#citation)
-
 </div>
 
 ### News
