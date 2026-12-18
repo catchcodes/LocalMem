@@ -27,20 +27,37 @@ launchers should use. `requirements-train.txt` then adds the LocalMem rollout
 adapters' extra dependencies (LanceDB, the benchmark scoring libraries, etc.)
 on top of that stack.
 
-## Data preparation
+## Training data
+
+[Download the prepared files](../README.md#datasets) to `datasets/LocalMem-Training-Data/`.
+All four launchers use this directory. If a file is missing, they also check
+`datasets/` for that filename. An explicit file path always takes priority.
+
+| Launcher | File path override |
+| --- | --- |
+| Archiver SFT | `LOCALMEM_SFT_DATASET` |
+| Enquirer SFT | `LOCALMEM_RETRIEVAL_SFT_DATASET` |
+| GRPO | `LOCALMEM_GRPO_DATASET` |
+| OPD | `OPD_DATASET` |
+
+### Optional data preparation
+
+Skip this step when using the released data. The following commands write
+to the same filenames as the download. Choose another `--output-path` to
+keep both versions.
 
 ```bash
 # memory-builder JSONL -> SFT parquet
 python training/sft_data_preprocess.py \
   --input-path ./datasets/memory_builder_dsv4pro_all.jsonl \
-  --output-path ./datasets/simplemem_memory_builder_sft_dsv4pro_all_clean.parquet
+  --output-path ./datasets/LocalMem-Training-Data/simplemem_memory_builder_sft_dsv4pro_all_clean.parquet
 
 # builder output + Memalpha -> RL JSONL
 python training/rl_data_preprocess.py \
   --builder-path ./outputs/memory_builder.jsonl \
   --dataset-path ./datasets/Memalpha \
   --allow-positional-alignment \
-  --output-path ./datasets/simplemem_rl_122b_qa_chunk10_filtered.jsonl
+  --output-path ./datasets/LocalMem-Training-Data/simplemem_rl_122b_qa_chunk10_filtered.jsonl
 ```
 
 Prefer adding a shared `instance_id` or `sample_idx` to both files. The

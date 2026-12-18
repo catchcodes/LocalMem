@@ -51,7 +51,7 @@ autostart_judge_and_embedding_if_requested
 BUILDER_TEACHER_MODEL="${OPD_BUILDER_TEACHER_MODEL:-${LOCALMEM_DIR}/checkpoints/Qwen3.5-4B-builder-sft-dsv4pro-clean-349-GRPO/hf_models/iter_0000039}"
 RETRIEVER_TEACHER_MODEL="${OPD_RETRIEVER_TEACHER_MODEL:-${LOCALMEM_DIR}/checkpoints/Qwen3.5-4B-retrieval-sft-tier/hf_models/iter_0000435}"
 BUILDER_WARMSTART_DIR="${OPD_BUILDER_WARMSTART_DIR:-${LOCALMEM_DIR}/checkpoints/Qwen3.5-4B-builder-sft-dsv4pro-clean-349-GRPO}"
-OPD_DATASET="${OPD_DATASET:-${LOCALMEM_DIR}/datasets/simplemem_rl_122b_qa_chunk10_filtered.jsonl}"
+OPD_DATASET="${OPD_DATASET:-$(training_data_path "simplemem_rl_122b_qa_chunk10_filtered.jsonl")}"
 
 require_path "$BUILDER_TEACHER_MODEL"
 require_path "$RETRIEVER_TEACHER_MODEL"

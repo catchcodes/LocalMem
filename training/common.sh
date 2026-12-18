@@ -12,6 +12,16 @@ fi
 export PYTHONPATH="${LOCALMEM_DIR}:${SLIME_DIR}:${MEGATRON_DIR}${PYTHONPATH:+:${PYTHONPATH}}"
 mkdir -p "${LOCALMEM_DIR}/logs"
 
+# Prefer the Hugging Face download, then check the original flat layout.
+training_data_path() {
+    local data_dir="${LOCALMEM_DIR}/datasets"
+    local path="${data_dir}/LocalMem-Training-Data/$1"
+    if [[ ! -f "$path" && -f "${data_dir}/$1" ]]; then
+        path="${data_dir}/$1"
+    fi
+    printf '%s\n' "$path"
+}
+
 require_command() {
     if ! command -v "$1" >/dev/null 2>&1; then
         echo "Required command not found: $1" >&2

@@ -48,7 +48,7 @@ def main() -> None:
     parser.add_argument(
         "--output-path",
         type=Path,
-        default=Path("./datasets/simplemem_memory_builder_sft_dsv4pro_all_clean.parquet"),
+        default=Path("./datasets/LocalMem-Training-Data/simplemem_memory_builder_sft_dsv4pro_all_clean.parquet"),
         help="Output parquet path consumed by localmem_sft.sh.",
     )
     args = parser.parse_args()

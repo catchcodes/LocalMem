@@ -27,7 +27,7 @@ EXP_NAME="${LOCALMEM_SFT_EXP_NAME:-Qwen3.5-4B-builder-sft-dsv4pro-clean-debug}"
 
 HF_CHECKPOINT="${LOCALMEM_SFT_HF_CHECKPOINT:-${LOCALMEM_DIR}/pretrained/Qwen3.5-4B/}"
 REF_CHECKPOINT="${LOCALMEM_SFT_REF_CHECKPOINT:-${LOCALMEM_DIR}/pretrained/Qwen3.5-4B_torch_dist/}"
-SFT_DATASET="${LOCALMEM_SFT_DATASET:-${LOCALMEM_DIR}/datasets/simplemem_memory_builder_sft_dsv4pro_all_clean.parquet}"
+SFT_DATASET="${LOCALMEM_SFT_DATASET:-$(training_data_path "simplemem_memory_builder_sft_dsv4pro_all_clean.parquet")}"
 require_path "$HF_CHECKPOINT"
 require_path "$REF_CHECKPOINT"
 require_path "$SFT_DATASET"

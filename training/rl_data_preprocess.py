@@ -222,7 +222,7 @@ def main() -> None:
     parser.add_argument(
         "--output-path",
         type=Path,
-        default=Path("./datasets/simplemem_rl_122b_qa_chunk10_filtered.jsonl"),
+        default=Path("./datasets/LocalMem-Training-Data/simplemem_rl_122b_qa_chunk10_filtered.jsonl"),
     )
     args = parser.parse_args()
     if args.chunk_size <= 0:
