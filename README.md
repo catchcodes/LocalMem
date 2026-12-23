@@ -2,11 +2,11 @@
 <h1>LocalMem</h1>
 <h3>Learning to Archive and Retrieve Long-Term Memory for LLM Agents</h3>
 
-[Bin Ouyang](https://github.com/catchcodes)<sup>1,\*</sup>, [Lianghui Zhu](https://github.com/lh-zhu)<sup>1,\*</sup>, Ruting Jia<sup>1</sup>, Shikang Wang<sup>1</sup>, [Haocheng Shen](https://scholar.google.com/citations?user=AfC_R58AAAAJ&hl=en)<sup>2</sup>, [Longjin Ran](https://github.com/shanren7)<sup>2</sup>, [Wenyu Liu](http://eic.hust.edu.cn/professor/liuwenyu/)<sup>1</sup>, [Xinggang Wang](https://xwcv.github.io/)<sup>1,&nbsp;📧</sup>
+[Bin Ouyang](https://github.com/catchcodes)<sup>1,\*</sup>, [Lianghui Zhu](https://github.com/lh-zhu)<sup>1,\*</sup>, Ruting Jia<sup>1</sup>, [Shikang Wang](https://github.com/ShikangWang)<sup>1</sup>, [Longjin Ran](https://github.com/shanren7)<sup>2</sup>, [Wenyu Liu](http://eic.hust.edu.cn/professor/liuwenyu/)<sup>1</sup>, [Haocheng Shen](https://scholar.google.com/citations?user=AfC_R58AAAAJ&hl=en)<sup>2,&nbsp;📧</sup>, [Xinggang Wang](https://xwcv.github.io/)<sup>1,&nbsp;📧</sup>
 
-<sup>1</sup> Huazhong University of Science and Technology, <sup>2</sup> vivo Mobile Communication Co., Ltd
+<sup>1</sup> Huazhong University of Science and Technology, <sup>2</sup> vivo Mobile Communication Co., Ltd.
 
-(\* equal contribution, 📧 corresponding author)
+(\* equal contribution, 📧 corresponding authors)
 
 **ICLR 2027** &nbsp; · &nbsp; [🏠 Homepage](https://catchcodes.github.io/LocalMem/) &nbsp; · &nbsp; [📄 Paper](https://openreview.net/forum?id=H8VNDfcFds) &nbsp; · &nbsp; [🤗 Archiver](https://huggingface.co/OuyBin/LocalMem-Archiver) &nbsp; · &nbsp; [🤗 Retriever](https://huggingface.co/OuyBin/LocalMem-Retriever) &nbsp; · &nbsp; [🤗 Training Data](https://huggingface.co/datasets/OuyBin/LocalMem-Training-Data)
 
