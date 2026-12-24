@@ -795,8 +795,9 @@ Return ONLY the JSON, no other text.
                 if attempt < max_retries - 1:
                     print(f"Category 5 answer generation attempt {attempt + 1}/{max_retries} failed: {e}. Retrying...")
                 else:
-                    print(f"Warning: Failed to generate category 5 answer after {max_retries} attempts: {e}")
-                    return "Not mentioned in the conversation"  # Default to safe answer
+                    raise RuntimeError(
+                        "Category 5 generation failed after all retries; no prediction was produced"
+                    ) from e
 
     def load_dataset(self, limit: int = None) -> List[LoCoMoSample]:
         """Load LoComo10 dataset"""
